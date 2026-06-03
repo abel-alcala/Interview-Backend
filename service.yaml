@@ -1,0 +1,54 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: interview-helper-backend
+  labels:
+    cloud.googleapis.com/location: us-central1
+spec:
+  template:
+    spec:
+      # 3600s (1 hour) — keeps WebSocket interview sessions alive
+      timeoutSeconds: 3600
+      containers:
+      - image: <your-gcr-image>  # e.g. gcr.io/YOUR_PROJECT/interview-helper-backend
+        ports:
+        - containerPort: 8080
+        resources:
+          limits:
+            memory: 1Gi
+            cpu: "1"
+        env:
+        - name: DATABASE_URL
+          value: "<your-postgres-url>"  # e.g. postgresql+psycopg://user:pass@host:5432/db
+        - name: CORS_ALLOW_ORIGINS
+          value: "<your-frontend-origin>"  # e.g. https://your-app.vercel.app
+        - name: OPENAI_API_ENDPOINT
+          value: "<your-azure-openai-endpoint>"
+        - name: AZURE_DEPLOYMENT
+          value: "gpt-4o-mini"
+        - name: AZURE_EVAL_DEPLOYMENT
+          value: "gpt-4o-mini"
+        - name: FIREBASE_STORAGE_BUCKET
+          value: "<your-firebase-storage-bucket>"  # e.g. your-project.appspot.com
+        - name: METERED_TURN_USERNAME
+          value: "<your-metered-turn-username>"
+        - name: METERED_TURN_CREDENTIAL
+          value: "<your-metered-turn-credential>"
+        - name: AZURE_SPEECH_KEY
+          value: "<your-azure-speech-key>"
+        - name: AZURE_SPEECH_REGION
+          value: "<your-azure-speech-region>"  # e.g. westus, westeurope
+        # Secrets pulled from Google Secret Manager
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: openai-api-key
+              key: latest
+        - name: FIREBASE_SERVICE_ACCOUNT_KEY
+          valueFrom:
+            secretKeyRef:
+              name: firebase-service-account
+              key: latest
+  traffic:
+  - percent: 100
+    latestRevision: true

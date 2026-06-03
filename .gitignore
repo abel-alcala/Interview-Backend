@@ -1,0 +1,26 @@
+# macOS metadata
+.DS_Store
+
+# Archives
+*.zip
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+*.log
+
+.env
+
+.coverage
+
+*.sqlite3
+
+.env.*
